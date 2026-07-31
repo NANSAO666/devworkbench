@@ -1,0 +1,2195 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DevWorkbench - 个人全能开发工作台</title>
+<!-- Tailwind CSS CDN -->
+<script src="https://cdn.tailwindcss.com"></script>
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<!-- Highlight.js for code highlighting -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<!-- Marked.js for Markdown rendering -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.0/marked.min.js"></script>
+
+<!-- Tailwind 配置 -->
+<script>
+tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        primary: {
+          50: '#eff6ff',
+          100: '#dbeafe',
+          200: '#bfdbfe',
+          300: '#93c5fd',
+          400: '#60a5fa',
+          500: '#3b82f6',
+          600: '#2563eb',
+          700: '#1d4ed8',
+          800: '#1e40af',
+          900: '#1e3a8a',
+        },
+        dark: {
+          50: '#f8fafc',
+          100: '#f1f5f9',
+          200: '#e2e8f0',
+          300: '#cbd5e1',
+          400: '#94a3b8',
+          500: '#64748b',
+          600: '#475569',
+          700: '#334155',
+          800: '#1e293b',
+          900: '#0f172a',
+          950: '#020617',
+        }
+      },
+      fontFamily: {
+        mono: ['JetBrains Mono', 'Fira Code', 'Consolas', 'Monaco', 'monospace'],
+        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+      },
+      animation: {
+        'fade-in': 'fadeIn 0.3s ease-in-out',
+        'slide-in': 'slideIn 0.3s ease-out',
+        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+      },
+      keyframes: {
+        fadeIn: { '0%': { opacity: 0 }, '100%': { opacity: 1 } },
+        slideIn: { '0%': { transform: 'translateY(-10px)', opacity: 0 }, '100%': { transform: 'translateY(0)', opacity: 1 } },
+      }
+    }
+  }
+}
+</script>
+
+<style>
+  /* 基础样式 */
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; padding: 0; }
+  body {
+    background-color: #0f172a;
+    color: #e2e8f0;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    overflow: hidden;
+  }
+
+  /* 滚动条样式 */
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: #1e293b; }
+  ::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+
+  /* 代码块样式 */
+  pre { background: #0f172a !important; border-radius: 8px; padding: 16px; overflow-x: auto; }
+  code { font-family: 'JetBrains Mono', 'Fira Code', Consolas, Monaco, monospace; }
+
+  /* Markdown 渲染样式 */
+  .markdown-body h1 { font-size: 1.5rem; font-weight: 700; margin: 1rem 0 0.5rem; color: #f1f5f9; }
+  .markdown-body h2 { font-size: 1.25rem; font-weight: 600; margin: 0.875rem 0 0.5rem; color: #f1f5f9; }
+  .markdown-body h3 { font-size: 1.125rem; font-weight: 600; margin: 0.75rem 0 0.5rem; color: #e2e8f0; }
+  .markdown-body p { margin: 0.5rem 0; line-height: 1.6; color: #cbd5e1; }
+  .markdown-body ul, .markdown-body ol { margin: 0.5rem 0; padding-left: 1.5rem; color: #cbd5e1; }
+  .markdown-body li { margin: 0.25rem 0; line-height: 1.6; }
+  .markdown-body code { background: #1e293b; padding: 2px 6px; border-radius: 4px; font-size: 0.875em; color: #93c5fd; }
+  .markdown-body pre code { background: transparent; padding: 0; }
+  .markdown-body blockquote { border-left: 4px solid #3b82f6; padding-left: 1rem; margin: 0.5rem 0; color: #94a3b8; background: #1e293b; padding: 0.5rem 1rem; border-radius: 0 8px 8px 0; }
+  .markdown-body a { color: #60a5fa; text-decoration: underline; }
+  .markdown-body table { border-collapse: collapse; margin: 0.5rem 0; width: 100%; }
+  .markdown-body th, .markdown-body td { border: 1px solid #334155; padding: 0.5rem 0.75rem; text-align: left; }
+  .markdown-body th { background: #1e293b; font-weight: 600; }
+  .markdown-body hr { border: none; border-top: 1px solid #334155; margin: 1rem 0; }
+
+  /* 提示标签样式 */
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 9999px; font-size: 0.75rem; font-weight: 500; }
+
+  /* 按钮通用效果 */
+  .btn-hover { transition: all 0.2s ease; }
+  .btn-hover:hover { transform: translateY(-1px); }
+  .btn-hover:active { transform: translateY(0); }
+
+  /* 卡片样式 */
+  .card {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    transition: all 0.2s ease;
+  }
+  .card:hover { border-color: #475569; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3); }
+
+  /* 动画效果 */
+  .fade-in { animation: fadeIn 0.3s ease-in-out; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  /* 加载动画 */
+  .spinner {
+    border: 3px solid #334155;
+    border-top-color: #3b82f6;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* 输入框聚焦效果 */
+  .input-focus:focus { outline: none; border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15); }
+
+  /* 导航项激活状态 */
+  .nav-item { position: relative; transition: all 0.2s ease; }
+  .nav-item.active { background: rgba(59, 130, 246, 0.15); color: #60a5fa; }
+  .nav-item.active::before { content: ''; position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: 3px; height: 60%; background: #3b82f6; border-radius: 0 3px 3px 0; }
+  .nav-item:hover:not(.active) { background: rgba(51, 65, 85, 0.5); }
+
+  /* 模态框遮罩 */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    animation: fadeIn 0.2s ease;
+  }
+
+  /* 文本区域自动高度 */
+  textarea { resize: vertical; }
+
+  /* 闪烁光标 */
+  .typing-indicator span {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    background: #64748b;
+    border-radius: 50%;
+    margin: 0 2px;
+    animation: typing 1.4s infinite;
+  }
+  .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+  .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes typing {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+    30% { transform: translateY(-4px); opacity: 1; }
+  }
+
+  /* 密码强度条 */
+  .strength-bar { height: 4px; border-radius: 2px; transition: all 0.3s ease; }
+</style>
+</head>
+<body class="dark">
+
+<!-- 主容器 -->
+<div id="app" class="h-screen flex flex-col">
+
+  <!-- 顶部工具栏 -->
+  <header class="h-14 bg-dark-800 border-b border-dark-700 flex items-center justify-between px-4 shrink-0">
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 bg-gradient-to-br from-primary-500 to-primary-700 rounded-lg flex items-center justify-center">
+        <i class="fas fa-code text-white text-sm"></i>
+      </div>
+      <h1 class="text-lg font-semibold text-white">DevWorkbench</h1>
+      <span class="text-xs text-dark-400 bg-dark-700 px-2 py-0.5 rounded">v1.0</span>
+    </div>
+
+    <!-- 全局搜索 -->
+    <div class="flex-1 max-w-md mx-8">
+      <div class="relative">
+        <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-dark-400"></i>
+        <input type="text" id="globalSearch" placeholder="全局搜索提示词、笔记、代码片段..." 
+          class="w-full bg-dark-700 border border-dark-600 rounded-lg pl-10 pr-4 py-2 text-sm text-dark-100 placeholder-dark-400 input-focus">
+      </div>
+    </div>
+
+    <!-- 工具按钮组 -->
+    <div class="flex items-center gap-2">
+      <button onclick="exportAllData()" class="btn-hover p-2 text-dark-300 hover:text-primary-400 hover:bg-dark-700 rounded-lg" title="导出数据">
+        <i class="fas fa-download"></i>
+      </button>
+      <button onclick="document.getElementById('importFile').click()" class="btn-hover p-2 text-dark-300 hover:text-primary-400 hover:bg-dark-700 rounded-lg" title="导入数据">
+        <i class="fas fa-upload"></i>
+      </button>
+      <input type="file" id="importFile" accept=".json" class="hidden" onchange="importAllData(event)">
+      <button onclick="openSettings()" class="btn-hover p-2 text-dark-300 hover:text-primary-400 hover:bg-dark-700 rounded-lg" title="设置">
+        <i class="fas fa-cog"></i>
+      </button>
+      <button onclick="confirmClearAll()" class="btn-hover p-2 text-dark-300 hover:text-red-400 hover:bg-dark-700 rounded-lg" title="清空全部数据">
+        <i class="fas fa-trash-alt"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- 主体三栏布局 -->
+  <div class="flex-1 flex overflow-hidden">
+
+    <!-- 左侧导航栏 -->
+    <aside class="w-56 bg-dark-800 border-r border-dark-700 flex flex-col shrink-0">
+      <nav class="flex-1 py-3 overflow-y-auto">
+        <div class="px-3 mb-2">
+          <span class="text-xs font-medium text-dark-500 uppercase tracking-wider">功能模块</span>
+        </div>
+        <div id="navList" class="space-y-1 px-2">
+          <!-- 导航项由JS生成 -->
+        </div>
+      </nav>
+      <div class="p-3 border-t border-dark-700">
+        <div class="text-xs text-dark-500">
+          <i class="fas fa-shield-alt mr-1"></i> 数据仅存本地
+        </div>
+      </div>
+    </aside>
+
+    <!-- 中间主内容区 -->
+    <main class="flex-1 overflow-hidden flex flex-col bg-dark-900">
+      <div id="mainContent" class="flex-1 overflow-y-auto p-6">
+        <!-- 模块内容由JS动态渲染 -->
+      </div>
+    </main>
+
+    <!-- 右侧信息工具面板 -->
+    <aside class="w-72 bg-dark-800 border-l border-dark-700 flex flex-col shrink-0">
+      <div class="p-4 border-b border-dark-700">
+        <h3 class="text-sm font-semibold text-white flex items-center gap-2">
+          <i class="fas fa-bookmark text-primary-400"></i>
+          快捷书签
+        </h3>
+      </div>
+      <div id="bookmarksPanel" class="flex-1 overflow-y-auto p-3">
+        <!-- 书签内容由JS生成 -->
+      </div>
+      <div class="p-3 border-t border-dark-700">
+        <button onclick="openBookmarkModal()" class="w-full btn-hover py-2 px-3 bg-primary-600 hover:bg-primary-500 text-white text-sm rounded-lg flex items-center justify-center gap-2">
+          <i class="fas fa-plus"></i> 添加书签
+        </button>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- 模态框容器 -->
+<div id="modalContainer"></div>
+
+<!-- Toast 通知容器 -->
+<div id="toastContainer" class="fixed top-4 right-4 z-[200] space-y-2"></div>
+
+<script>
+// ========================================================================
+// 数据存储层 - LocalStorage 封装
+// ========================================================================
+const STORAGE_KEY = 'devworkbench_data_v1';
+
+const defaultData = {
+  prompts: [],      // 提示词库
+  notes: [],        // 笔记备忘录
+  codeSnippets: [], // 代码片段
+  conversations: [],// AI对话历史
+  currentConversationId: null,
+  todos: [],        // 待办任务
+  timeRecords: [],  // 时间记录
+  safeBox: {        // 密码保险箱
+    password: null, // 访问密码（哈希后）
+    items: []       // 加密存储的条目
+  },
+  bookmarks: [      // 快捷书签（预置默认）
+    { id: genId(), name: 'TRAE', url: 'https://trae.ai', group: '开发工具', icon: 'fa-rocket' },
+    { id: genId(), name: 'AI绘图工具', url: 'https://seedream.ai', group: 'AI工具', icon: 'fa-palette' },
+    { id: genId(), name: 'GitHub', url: 'https://github.com', group: '开发工具', icon: 'fa-brands fa-github' },
+    { id: genId(), name: 'Dcloud uni-app', url: 'https://uniapp.dcloud.net.cn', group: '开发文档', icon: 'fa-book' },
+  ],
+  settings: {       // 全局设置
+    fontSize: 'medium', // small, medium, large
+    aiConfig: {
+      apiKey: '',
+      baseUrl: 'https://api.deepseek.com/v1',
+      model: 'deepseek-chat',
+      systemPrompt: '你是一个专业的AI助手，擅长编程、产品设计和创业咨询。',
+      corsProxy: 'https://api.allorigins.win/raw?url='
+    }
+  }
+};
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return JSON.parse(JSON.stringify(defaultData));
+    const data = JSON.parse(raw);
+    // 合并默认值，确保新增字段存在
+    return Object.assign(JSON.parse(JSON.stringify(defaultData)), data);
+  } catch (e) {
+    console.error('加载数据失败:', e);
+    return JSON.parse(JSON.stringify(defaultData));
+  }
+}
+
+function saveData() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+    return true;
+  } catch (e) {
+    console.error('保存数据失败:', e);
+    showToast('保存失败: ' + e.message, 'error');
+    return false;
+  }
+}
+
+function genId() {
+  return Date.now().toString(36) + Math.random().toString(36).substr(2, 9);
+}
+
+let appData = loadData();
+
+// ========================================================================
+// 工具函数
+// ========================================================================
+function showToast(message, type = 'info') {
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  const colors = {
+    success: 'bg-green-600',
+    error: 'bg-red-600',
+    warning: 'bg-yellow-600',
+    info: 'bg-primary-600'
+  };
+  const icons = {
+    success: 'fa-check-circle',
+    error: 'fa-times-circle',
+    warning: 'fa-exclamation-triangle',
+    info: 'fa-info-circle'
+  };
+  toast.className = `${colors[type]} text-white px-4 py-3 rounded-lg shadow-lg flex items-center gap-3 animate-slide-in min-w-64`;
+  toast.innerHTML = `<i class="fas ${icons[type]}"></i><span class="text-sm">${message}</span>`;
+  container.appendChild(toast);
+  setTimeout(() => {
+    toast.style.opacity = '0';
+    toast.style.transition = 'opacity 0.3s';
+    setTimeout(() => toast.remove(), 300);
+  }, 3000);
+}
+
+function copyToClipboard(text) {
+  navigator.clipboard.writeText(text).then(() => {
+    showToast('已复制到剪贴板', 'success');
+  }).catch(() => {
+    // 降级方案
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    document.body.appendChild(textarea);
+    textarea.select();
+    document.execCommand('copy');
+    document.body.removeChild(textarea);
+    showToast('已复制到剪贴板', 'success');
+  });
+}
+
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+// ========================================================================
+// 模态框系统
+// ========================================================================
+function showModal(options) {
+  const { title, content, buttons = [], width = 'max-w-lg' } = options;
+  const container = document.getElementById('modalContainer');
+  const modalHtml = `
+    <div class="modal-overlay" onclick="if(event.target === this) closeModal()">
+      <div class="bg-dark-800 border border-dark-600 rounded-xl shadow-2xl w-full ${width} mx-4 animate-slide-in">
+        <div class="flex items-center justify-between p-4 border-b border-dark-700">
+          <h3 class="text-lg font-semibold text-white">${title}</h3>
+          <button onclick="closeModal()" class="text-dark-400 hover:text-white p-1">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="p-5">${content}</div>
+        ${buttons.length ? `
+          <div class="flex justify-end gap-2 p-4 border-t border-dark-700 bg-dark-850">
+            ${buttons.map(btn => `
+              <button onclick="${btn.onClick}" class="${btn.class || 'px-4 py-2 bg-dark-600 hover:bg-dark-500 text-white rounded-lg text-sm'} btn-hover">
+                ${btn.text}
+              </button>
+            `).join('')}
+          </div>
+        ` : ''}
+      </div>
+    </div>
+  `;
+  container.innerHTML = modalHtml;
+}
+
+function closeModal() {
+  document.getElementById('modalContainer').innerHTML = '';
+}
+
+function confirmAction(message, onConfirm) {
+  showModal({
+    title: '确认操作',
+    content: `<p class="text-dark-300">${message}</p>`,
+    buttons: [
+      { text: '取消', onClick: 'closeModal()' },
+      { text: '确认', class: 'px-4 py-2 bg-red-600 hover:bg-red-500 text-white rounded-lg text-sm', onClick: onConfirm }
+    ]
+  });
+}
+
+// ========================================================================
+// 导航系统
+// ========================================================================
+const navItems = [
+  { id: 'prompts', name: '提示词库', icon: 'fa-lightbulb' },
+  { id: 'notes', name: '笔记备忘录', icon: 'fa-sticky-note' },
+  { id: 'snippets', name: '代码片段', icon: 'fa-code' },
+  { id: 'ai-chat', name: 'AI对话助手', icon: 'fa-robot' },
+  { id: 'todos', name: '待办任务', icon: 'fa-tasks' },
+  { id: 'timer', name: '时间记录', icon: 'fa-clock' },
+  { id: 'safebox', name: '密码保险箱', icon: 'fa-lock' },
+  { id: 'bookmarks', name: '快捷书签', icon: 'fa-bookmark' },
+];
+
+let currentModule = 'prompts';
+
+function renderNav() {
+  const navList = document.getElementById('navList');
+  navList.innerHTML = navItems.map(item => `
+    <button onclick="switchModule('${item.id}')" 
+      class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-dark-300 ${currentModule === item.id ? 'active' : ''}">
+      <i class="fas ${item.icon} w-5 text-center"></i>
+      <span>${item.name}</span>
+    </button>
+  `).join('');
+}
+
+function switchModule(moduleId) {
+  currentModule = moduleId;
+  renderNav();
+  renderMainContent();
+}
+
+// ========================================================================
+// 主内容渲染
+// ========================================================================
+function renderMainContent() {
+  const content = document.getElementById('mainContent');
+  content.innerHTML = '';
+  content.className = 'flex-1 overflow-y-auto p-6 fade-in';
+  
+  switch (currentModule) {
+    case 'prompts': renderPrompts(content); break;
+    case 'notes': renderNotes(content); break;
+    case 'snippets': renderSnippets(content); break;
+    case 'ai-chat': renderAIChat(content); break;
+    case 'todos': renderTodos(content); break;
+    case 'timer': renderTimer(content); break;
+    case 'safebox': renderSafeBox(content); break;
+    case 'bookmarks': renderBookmarks(content); break;
+  }
+}
+
+// ========================================================================
+// 模块1: 提示词库
+// ========================================================================
+let promptFilter = '';
+let promptTagFilter = '';
+
+function renderPrompts(container) {
+  const allTags = [...new Set(appData.prompts.flatMap(p => p.tags || []))];
+  const filtered = appData.prompts.filter(p => {
+    const matchText = !promptFilter || p.title.includes(promptFilter) || p.content.includes(promptFilter);
+    const matchTag = !promptTagFilter || (p.tags || []).includes(promptTagFilter);
+    return matchText && matchTag;
+  });
+
+  container.innerHTML = `
+    <div class="max-w-5xl mx-auto">
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <h2 class="text-2xl font-bold text-white mb-1">提示词库</h2>
+          <p class="text-dark-400 text-sm">统一管理你的AI提示词，告别聊天记录散乱</p>
+        </div>
+        <button onclick="openPromptModal()" class="btn-hover px-4 py-2.5 bg-primary-600 hover:bg-primary-500 text-white rounded-lg text-sm font-medium flex items-center gap-2">
+          <i class="fas fa-plus"></i> 新建提示词
+        </button>
+      </div>
+
+      <div class="flex gap-3 mb-5">
+        <div class="flex-1 relative">
+          <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-dark-400"></i>
+          <input type="text" value="${promptFilter}" oninput="promptFilter=this.value;renderMainContent()" 
+            placeholder="搜索提示词标题或内容..."
+            class="w-full bg-dark-800 border border-dark-600 rounded-lg pl-10 pr-4 py-2.5 text-sm text-dark-100 placeholder-dark-400 input-focus">
+        </div>
+        <select onchange="promptTagFilter=this.value;renderMainContent()" 
+          class="bg-dark-800 border border-dark-600 rounded-lg px-4 py-2.5 text-sm text-dark-100 input-focus">
+          <option value="">全部标签</option>
+          ${allTags.map(t => `<option value="${t}" ${promptTagFilter === t ? 'selected' : ''}>${t}</option>`).join('')}
+        </select>
+      </div>
+
+      <div class="space-y-3">
+        ${filtered.length === 0 ? `
+          <div class="text-center py-16 text-dark-500">
+            <i class="fas fa-lightbulb text-5xl mb-4 opacity-30"></i>
+            <p>暂无提示词，点击上方按钮新建</p>
+          </div>
+        ` : filtered.map(p => `
+          <div class="card p-4">
+            <div class="flex items-start justify-between mb-2">
+              <div>
+                <h3 class="text-white font-medium mb-1">${escapeHtml(p.title)}</h3>
+                <div class="flex flex-wrap gap-1.5">
+                  ${(p.tags || []).map(t => `<span class="tag bg-primary-900/50 text-primary-300">#${escapeHtml(t)}</span>`).join('')}
+                </div>
+              </div>
+              <div class="flex gap-1">
+                <button onclick="copyToClipboard(\`${escapeHtml(p.content).replace(/`/g, '\\`')}\`)" class="p-2 text-dark-400 hover:text-primary-400 hover:bg-dark-700 rounded-lg" title="复制全部">
+                  <i class="fas fa-copy"></i>
+                </button>
+                <button onclick="openPromptModal('${p.id}')" class="p-2 text-dark-400 hover:text-primary-400 hover:bg-dark-700 rounded-lg" title="编辑">
+                  <i class="fas fa-edit"></i>
+                </button>
+                <button onclick="deletePrompt('${p.id}')" class="p-2 text-dark-400 hover:text-red-400 hover:bg-dark-700 rounded-lg" title="删除">
+                  <i class="fas fa-trash"></i>
+                </button>
+              </div>
+            </div>
+            <pre class="text-sm text-dark-300 bg-dark-900 p-3 rounded-lg mt-3 max-h-40 overflow-hidden whitespace-pre-wrap break-words"><code>${escapeHtml(p.content).substring(0, 300)}${p.content.length > 300 ? '...' : ''}</code></pre>
+            <div class="text-xs text-dark-500 mt-2">${new Date(p.createdAt).toLocaleString()}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function openPromptModal(id = null) {
+  const prompt = id ? appData.prompts.find(p => p.id === id) : null;
+  const content = `
+    <div class="space-y-4">
+      <div>
+        <label class="block text-sm text-dark-300 mb-1.5">标题</label>
+        <input type="text" id="promptTitle" value="${prompt ? escapeHtml(prompt.title) : ''}" 
+          placeholder="给提示词起个好记的名字"
+          class="w-full bg-dark-700 border border-dark-600 rounded-lg px-4 py-2.5 text-sm text-white input-focus">
+      </div>
+      <div>
+        <label class="block text-sm text-dark-300 mb-1.5">标签（用逗号分隔）</label>
+        <input type="text" id="promptTags" value="${prompt ? (prompt.tags || []).join(', ') : ''}" 
+          placeholder="例如: 编程, 写作, 翻译"
+          class="w-full bg-dark-700 border border-dark-600 rounded-lg px-4 py-2.5 text-sm text-white input-focus">
+      </div>
+      <div>
+        <label class="block text-sm text-dark-300 mb-1.5">提示词内容</label>
+        <textarea id="promptContent" rows="10" placeholder="粘贴你的提示词内容..."
+          class="w-full bg-dark-700 border border-dark-600 rounded-lg px-4 py-2.5 text-sm text-white input-focus font-mono">${prompt ? escapeHtml(prompt.content) : ''}</textarea>
+      </div>
+    </div>
+  `;
+  showModal({
+    title: prompt ? '编辑提示词' : '新建提示词',
+    content,
+    width: 'max-w-2xl',
+    buttons: [
+      { text: '取消', onClick: 'closeModal()' },
+      { text: prompt ? '保存修改' : '创建', class: 'px-4 py-2 bg-primary-600 hover:bg-primary-500 text-white rounded-lg text-sm', onClick: `savePrompt('${id || ''}')` }
+    ]
+  });
+}
+
+function savePrompt(id) {
+  const title = document.getElementById('promptTitle').value.trim();
+  const tags = document.getElementById('promptTags').value.split(',').map(t => t.trim()).filter(Boolean);
+  const content = document.getElementById('promptContent').value.trim();
+
+  if (!title || !content) {
+    showToast('请填写标题和内容', 'warning');
+    return;
+  }
+
+  if (id) {
+    const prompt = appData.prompts.find(p => p.id === id);
+    if (prompt) {
+      prompt.title = title;
+      prompt.tags = tags;
+      prompt.content = content;
+      prompt.updatedAt = Date.now();
+    }
+  } else {
+    appData.prompts.unshift({
+      id: genId(), title, tags, content,
+      createdAt: Date.now(), updatedAt: Date.now()
+    });
+  }
+  saveData();
+  closeModal();
+  renderMainContent();
+  showToast(id ? '已更新提示词' : '已创建提示词', 'success');
+}
+
+function deletePrompt(id) {
+  confirmAction('确定要删除这个提示词吗？此操作不可撤销。', () => {
+    appData.prompts = appData.prompts.filter(p => p.id !== id);
+    saveData();
+    closeModal();
+    renderMainContent();
+    showToast('已删除提示词', 'success');
+  });
+}
+
+// ========================================================================
+// 模块2: 笔记备忘录
+// ========================================================================
+let noteFilter = '';
+let noteTypeFilter = '';
+const noteTypes = [
+  { id: 'normal', name: '普通笔记', color: 'bg-blue-500' },
+  { id: 'business', name: '商业方案', color: 'bg-purple-500' },
+  { id: 'marketing', name: '运营话术', color: 'bg-green-500' },
+  { id: 'inspiration', name: '灵感碎片', color: 'bg-yellow-500' },
+];
+
+function renderNotes(container) {
+  const filtered = appData.notes.filter(n => {
+    const matchText = !noteFilter || n.title.includes(noteFilter) || n.content.includes(noteFilter);
+    const matchType = !noteTypeFilter || n.type === noteTypeFilter;
+    return matchText && matchType;
+  });
+
+  container.innerHTML = `
+    <div class="max-w-5xl mx-auto">
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <h2 class="text-2xl font-bold text-white mb-1">笔记备忘录</h2>
+          <p class="text-dark-400 text-sm">记录灵感、方案、话术，不再四处散落</p>
+        </div>
+        <button onclick="openNoteModal()" class="btn-hover px-4 py-2.5 bg-primary-600 hover:bg-primary-500 text-white rounded-lg text-sm font-medium flex items-center gap-2">
+          <i class="fas fa-plus"></i> 新建笔记
+        </button>
+      </div>
+
+      <div class="flex gap-3 mb-5">
+        <div class="flex-1 relative">
+          <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-dark-400"></i>
+          <input type="text" value="${noteFilter}" oninput="noteFilter=this.value;renderMainContent()" 
+            placeholder="搜索笔记内容..."
+            class="w-full bg-dark-800 border border-dark-600 rounded-lg pl-10 pr-4 py-2.5 text-sm text-dark-100 placeholder-dark-400 input-focus">
+        </div>
+        <select onchange="noteTypeFilter=this.value;renderMainContent()" 
+          class="bg-dark-800 border border-dark-600 rounded-lg px-4 py-2.5 text-sm text-dark-100 input-focus">
+          <option value="">全部类型</option>
+          ${noteTypes.map(t => `<option value="${t.id}" ${noteTypeFilter === t.id ? 'selected' : ''}>${t.name}</option>`).join('')}
+        </select>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        ${filtered.length === 0 ? `
+          <div class="col-span-2 text-center py-16 text-dark-500">
+            <i class="fas fa-sticky-note text-5xl mb-4 opacity-30"></i>
+            <p>暂无笔记，开始记录你的想法吧</p>
+          </div>
+        ` : filtered.map(n => {
+          const typeInfo = noteTypes.find(t => t.id === n.type) || noteTypes[0];
+          return `
+            <div class="card p-4 flex flex-col">
+              <div class="flex items-start justify-between mb-2">
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full ${typeInfo.color}"></span>
+                  <span class="text-xs text-dark-400">${typeInfo.name}</span>
+                </div>
+                <div class="flex gap-1">
+                  <button onclick="copyToClipboard(\`${escapeHtml(n.content).replace(/`/g, '\\`')}\`)" class="p-1.5 text-dark-400 hover:text-primary-400 hover:bg-dark-700 rounded" title="复制">
+                    <i class="fas fa-copy text-xs"></i>
+                  </button>
+                  <button onclick="openNoteModal('${n.id}')" class="p-1.5 text-dark-400 hover:text-primary-400 hover:bg-dark-700 rounded" title="编辑">
+                    <i class="fas fa-edit text-xs"></i>
+                  </button>
+                  <button onclick="deleteNote('${n.id}')" class="p-1.5 text-dark-400 hover:text-red-400 hover:bg-dark-700 rounded" title="删除">
+                    <i class="fas fa-trash text-xs"></i>
+                  </button>
+                </div>
+              </div>
+              <h3 class="text-white font-medium mb-2">${escapeHtml(n.title)}</h3>
+              <div class="text-xs text-dark-400 mb-1">
+                ${(n.tags || []).map(t => `<span class="tag bg-dark-700 text-dark-300 mr-1">#${escapeHtml(t)}</span>`).join('')}
+              </div>
+              <div class="markdown-body text-sm text-dark-300 flex-1 overflow-hidden max-h-32">
+                ${marked.parse(n.content || '')}
+              </div>
+              <div class="text-xs text-dark-500 mt-3 pt-3 border-t border-dark-700">${new Date(n.createdAt).toLocaleString()}</div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function openNoteModal(id = null) {
+  const note = id ? appData.notes.find(n => n.id === id) : null;
+  const content = `
+    <div class="space-y-4">
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm text-dark-300 mb-1.5">标题</label>
+          <input type="text" id="noteTitle" value="${note ? escapeHtml(note.title) : ''}" 
+            placeholder="笔记标题"
+            class="w-full bg-dark-700 border border-dark-600 rounded-lg px-4 py-2.5 text-sm text-white input-focus">
+        </div>
+        <div>
+          <label class="block text-sm text-dark-300 mb-1.5">类型</label>
+          <select id="noteType" class="w-full bg-dark-700 border border-dark-600 rounded-lg px-4 py-2.5 text-sm text-white input-focus">
+            ${noteTypes.map(t => `<option value="${t.id}" ${note && note.type === t.id ? 'selected' : ''}>${t.name}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      <div>
+        <label class="block text-sm text-dark-300 mb-1.5">标签（用逗号分隔）</label>
+        <input type="text" id="noteTags" value="${note ? (note.tags || []).join(', ') : ''}" 
+          placeholder="例如: 创业, 营销, 想法"
+          class="w-full bg-dark-700 border border-dark-600 rounded-lg px-4 py-2.5 text-sm text-white input-focus">
+      </div>
+      <div>
+        <label class="block text-sm text-dark-300 mb-1.5">内容（支持 Markdown）</label>
+        <textarea id="noteContent" rows="12" placeholder="支持 Markdown 格式..."
+          class="w-full bg-dark-700 border border-dark-600 rounded-lg px-4 py-2.5 text-sm text-white input-focus font-mono">${note ? escapeHtml(note.content) : ''}</textarea>
+      </div>
+    </div>
+  `;
+  showModal({
+    title: note ? '编辑笔记' : '新建笔记',
+    content,
+    width: 'max-w-2xl',
+    buttons: [
+      { text: '取消', onClick: 'closeModal()' },
+      { text: note ? '保存修改' : '创建', class: 'px-4 py-2 bg-primary-600 hover:bg-primary-500 text-white rounded-lg text-sm', onClick: `saveNote('${id || ''}')` }
+    ]
+  });
+}
+
+function saveNote(id) {
+  const title = document.getElementById('noteTitle').value.trim();
+  const type = document.getElementById('noteType').value;
+  const tags = document.getElementById('noteTags').value.split(',').map(t => t.trim()).filter(Boolean);
+  const content = document.getElementById('noteContent').value.trim();
+
+  if (!title || !content) {
+    showToast('请填写标题和内容', 'warning');
+    return;
+  }
+
+  if (id) {
+    const note = appData.notes.find(n => n.id === id);
+    if (note) {
+      note.title = title; note.type = type; note.tags = tags; note.content = content;
+      note.updatedAt = Date.now();
+    }
+  } else {
+    appData.notes.unshift({
+      id: genId(), title, type, tags, content,
+      createdAt: Date.now(), updatedAt: Date.now()
+    });
+  }
+  saveData();
+  closeModal();
+  renderMainContent();
+  showToast(id ? '已更新笔记' : '已创建笔记', 'success');
+}
+
+function deleteNote(id) {
+  confirmAction('确定要删除这条笔记吗？', () => {
+    appData.notes = appData.notes.filter(n => n.id !== id);
+    saveData();
+    closeModal();
+    renderMainContent();
+    showToast('已删除笔记', 'success');
+  });
+}
+
+// ========================================================================
+// 模块3: 代码片段
+// ========================================================================
+let snippetFilter = '';
+let snippetLangFilter = '';
+
+function renderSnippets(container) {
+  const allLangs = [...new Set(appData.codeSnippets.map(s => s.language))];
+  const filtered = appData.codeSnippets.filter(s => {
+    const matchText = !snippetFilter || s.title.includes(snippetFilter) || s.code.includes(snippetFilter);
+    const matchLang = !snippetLangFilter || s.language === snippetLangFilter;
+    return matchText && matchLang;
+  });
+
+  container.innerHTML = `
+    <div class="max-w-5xl mx-auto">
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <h2 class="text-2xl font-bold text-white mb-1">代码片段</h2>
+          <p class="text-dark-400 text-sm">分类管理HTML、JS、CSS代码，随用随取</p>
+        </div>
+        <button onclick="openSnippetModal()" class="btn-hover px-4 py-2.5 bg-primary-600 hover:bg-primary-500 text-white rounded-lg text-sm font-medium flex items-center gap-2">
+          <i class="fas fa-plus"></i> 新建片段
+        </button>
+      </div>
+
+      <div class="flex gap-3 mb-5">
+        <div class="flex-1 relative">
+          <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-dark-400"></i>
+          <input type="text" value="${snippetFilter}" oninput="snippetFilter=this.value;renderMainContent()" 
+            placeholder="搜索代码片段..."
+            class="w-full bg-dark-800 border border-dark-600 rounded-lg pl-10 pr-4 py-2.5 text-sm text-dark-100 placeholder-dark-400 input-focus">
+        </div>
+        <select onchange="snippetLangFilter=this.value;renderMainContent()" 
+          class="bg-dark-800 border border-dark-600 rounded-lg px-4 py-2.5 text-sm text-dark-100 input-focus">
+          <option value="">全部语言</option>
+          ${allLangs.map(l => `<option value="${l}" ${snippetLangFilter === l ? 'selected' : ''}>${l.toUpperCase()}</option>`).join('')}
+        </select>
+      </div>
+
+      <div class="space-y-4">
+        ${filtered.length === 0 ? `
+          <div class="text-center py-16 text-dark-500">
+            <i class="fas fa-code text-5xl mb-4 opacity-30"></i>
+            <p>暂无代码片段，保存你常用的代码吧</p>
+          </div>
+        ` : filtered.map(s => `
+          <div class="card overflow-hidden">
+            <div class="flex items-center justify-between px-4 py-3 bg-dark-700/50 border-b border-dark-700">
+              <div class="flex items-center gap-3">
+                <h3 class="text-white font-medium">${escapeHtml(s.title)}</h3>
+                <span class="tag bg-dark-600 text-dark-300">${s.language.toUpperCase()}</span>
+                ${(s.tags || []).map(t => `<span class="tag bg-primary-900/50 text-primary-300">#${escapeHtml(t)}</span>`).join('')}
+              </div>
+              <div class="flex gap-1">
+                <button onclick="copyToClipboard(\`${escapeHtml(s.code).replace(/`/g, '\\`')}\`)" class="p-2 text-dark-400 hover:text-primary-400 hover:bg-dark-600 rounded-lg" title="复制代码">
+                  <i class="fas fa-copy"></i>
+                </button>
+                <button onclick="openSnippetModal('${s.id}')" class="p-2 text-dark-400 hover:text-primary-400 hover:bg-dark-600 rounded-lg" title="编辑">
+                  <i class="fas fa-edit"></i>
+                </button>
+                <button onclick="deleteSnippet('${s.id}')" class="p-2 text-dark-400 hover:text-red-400 hover:bg-dark-600 rounded-lg" title="删除">
+                  <i class="fas fa-trash"></i>
+                </button>
+              </div>
+            </div>
+            <pre class="m-0 rounded-none"><code class="language-${s.language}">${escapeHtml(s.code)}</code></pre>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+  setTimeout(() => document.querySelectorAll('pre code').forEach(block => hljs.highlightElement(block)), 50);
+}
+
+function openSnippetModal(id = null) {
+  const snippet = id ? appData.codeSnippets.find(s => s.id === id) : null;
+  const content = `
+    <div class="space-y-4">
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm text-dark-300 mb-1.5">标题</label>
+          <input type="text" id="snippetTitle" value="${snippet ? escapeHtml(snippet.title) : ''}" 
+            placeholder="代码片段描述"
+            class="w-full bg-dark-700 border border-dark-600 rounded-lg px-4 py-2.5 text-sm text-white input-focus">
+        </div>
+        <div>
+          <label class="block text-sm text-dark-300 mb-1.5">语言</label>
+          <select id="snippetLang" class="w-full bg-dark-700 border border-dark-600 rounded-lg px-4 py-2.5 text-sm text-white input-focus">
+            ${['javascript', 'html', 'css', 'python', 'java', 'typescript', 'json', 'sql', 'bash', 'other'].map(l => 
+              `<option value="${l}" ${snippet && snippet.language === l ? 'selected' : ''}>${l.toUpperCase()}</option>`
+            ).join('')}
+          </select>
+        </div>
+      </div>
+      <div>
+        <label class="block text-sm text-dark-300 mb-1.5">标签（用逗号分隔）</label>
+        <input type="text" id="snippetTags" value="${snippet ? (snippet.tags || []).join(', ') : ''}" 
+          placeholder="例如: 工具函数, 组件"
+          class="w-full bg-dark-700 border border-dark-600 rounded-lg px-4 py-2.5 text-sm text-white input-focus">
+      </div>
+      <div>
+        <label class="block text-sm text-dark-300 mb-1.5">代码</label>
+        <textarea id="snippetCode" rows="15" placeholder="粘贴你的代码..."
+          class="w-full bg-dark-700 border border-dark-600 rounded-lg px-4 py-2.5 text-sm text-white input-focus font-mono">${snippet ? escapeHtml(snippet.code) : ''}</textarea>
+      </div>
+    </div>
+  `;
+  showModal({
+    title: snippet ? '编辑代码片段' : '新建代码片段',
+    content,
+    width: 'max-w-3xl',
+    buttons: [
+      { text: '取消', onClick: 'closeModal()' },
+      { text: snippet ? '保存修改' : '创建', class: 'px-4 py-2 bg-primary-600 hover:bg-primary-500 text-white rounded-lg text-sm', onClick: `saveSnippet('${id || ''}')` }
+    ]
+  });
+}
+
+function saveSnippet(id) {
+  const title = document.getElementById('snippetTitle').value.trim();
+  const language = document.getElementById('snippetLang').value;
+  const tags = document.getElementById('snippetTags').value.split(',').map(t => t.trim()).filter(Boolean);
+  const code = document.getElementById('snippetCode').value;
+
+  if (!title || !code) {
+    showToast('请填写标题和代码', 'warning');
+    return;
+  }
+
+  if (id) {
+    const snippet = appData.codeSnippets.find(s => s.id === id);
+    if (snippet) {
+      snippet.title = title; snippet.language = language; snippet.tags = tags; snippet.code = code;
+      snippet.updatedAt = Date.now();
+    }
+  } else {
+    appData.codeSnippets.unshift({
+      id: genId(), title, language, tags, code,
+      createdAt: Date.now(), updatedAt: Date.now()
+    });
+  }
+  saveData();
+  closeModal();
+  renderMainContent();
+  showToast(id ? '已更新代码片段' : '已创建代码片段', 'success');
+}
+
+function deleteSnippet(id) {
+  confirmAction('确定要删除这个代码片段吗？', () => {
+    appData.codeSnippets = appData.codeSnippets.filter(s => s.id !== id);
+    saveData();
+    closeModal();
+    renderMainContent();
+    showToast('已删除代码片段', 'success');
+  });
+}
+
+// ========================================================================
+// 模块4: AI对话助手
+// ========================================================================
+let chatLoading = false;
+
+function renderAIChat(container) {
+  const conversations = appData.conversations;
+  const currentConv = conversations.find(c => c.id === appData.currentConversationId);
+
+  container.innerHTML = `
+    <div class="h-full flex flex-col -m-6">
+      <!-- 警告横幅 -->
+      <div class="bg-yellow-900/30 border-b border-yellow-700/50 px-4 py-2 text-xs text-yellow-200 flex items-center gap-2">
+        <i class="fas fa-exclamation-triangle"></i>
+        <span>安全提示：浏览器有跨域限制，公共代理仅供个人调试，不可对外公开；API Key仅保存在本地浏览器，严禁硬编码写入源码。</span>
+      </div>
+
+      <div class="flex-1 flex overflow-hidden">
+        <!-- 会话列表 -->
+        <div class="w-56 border-r border-dark-700 bg-dark-800 flex flex-col">
+          <div class="p-3 border-b border-dark-700">
+            <button onclick="newConversation()" class="w-full btn-hover py-2 bg-primary-600 hover:bg-primary-500 text-white text-sm rounded-lg flex items-center justify-center gap-2">
+              <i class="fas fa-plus"></i> 新建会话
+            </button>
+          </div>
+          <div class="flex-1 overflow-y-auto">
+            ${conversations.length === 0 ? `
+              <div class="text-center py-8 text-dark-500 text-sm">
+                暂无会话记录
+              </div>
+            ` : conversations.map(c => `
+              <div class="group px-2 py-1">
+                <div onclick="switchConversation('${c.id}')" 
+                  class="cursor-pointer px-3 py-2.5 rounded-lg text-sm ${currentConv && currentConv.id === c.id ? 'bg-primary-600/20 text-primary-300' : 'text-dark-300 hover:bg-dark-700'} flex items-center justify-between">
+                  <span class="truncate flex-1"><i class="fas fa-comment mr-2 text-xs"></i>${escapeHtml(c.title || '新对话')}</span>
+                  <button onclick="event.stopPropagation();deleteConversation('${c.id}')" class="opacity-0 group-hover:opacity-100 p-1 text-dark-400 hover:text-red-400">
+                    <i class="fas fa-trash text-xs"></i>
+                  </button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- 对话主区域 -->
+        <div class="flex-1 flex flex-col">
+          <!-- API配置 -->
+          <div class="p-3 border-b border-dark-700 bg-dark-800/50">
+            <div class="grid grid-cols-5 gap-2">
+              <div class="col-span-2">
+                <input type="password" id="aiApiKey" value="${appData.settings.aiConfig.apiKey}" 
+                  placeholder="API Key (仅存本地)"
+                  onchange="updateAIConfig('apiKey', this.value)"
+                  class="w-full bg-dark-700 border border-dark-600 rounded-lg px-3 py-2 text-xs text-white input-focus">
+              </div>
+              <div>
+                <input type="text" id="aiBaseUrl" value="${appData.settings.aiConfig.baseUrl}" 
+                  placeholder="接口地址"
+                  onchange="updateAIConfig('baseUrl', this.value)"
+                  class="w-full bg-dark-700 border border-dark-600 rounded-lg px-3 py-2 text-xs text-white input-focus">
+              </div>
+              <div>
+                <select id="aiModel" onchange="updateAIConfig('model', this.value)"
+                  class="w-full bg-dark-700 border border-dark-600 rounded-lg px-3 py-2 text-xs text-white input-focus">
+                  ${['deepseek-chat', 'deepseek-reasoner', 'gpt-4o-mini', 'gpt-3.5-turbo', 'claude-3-sonnet-20240229'].map(m => 
+                    `<option value="${m}" ${appData.settings.aiConfig.model === m ? 'selected' : ''}>${m}</option>`
+                  ).join('')}
+                </select>
+              </div>
+              <div>
+                <input type="text" id="aiCorsProxy" value="${appData.settings.aiConfig.corsProxy}" 
+                  placeholder="CORS代理"
+                  onchange="updateAIConfig('corsProxy', this.value)"
+                  class="w-full bg-dark-700 border border-dark-600 rounded-lg px-3 py-2 text-xs text-white input-focus">
+              </div>
+            </div>
+            <div class="mt-2">
+              <input type="text" id="aiSystemPrompt" value="${appData.settings.aiConfig.systemPrompt}" 
+                placeholder="系统提示词"
+                onchange="updateAIConfig('systemPrompt', this.value)"
+                class="w-full bg-dark-700 border border-dark-600 rounded-lg px-3 py-2 text-xs text-white input-focus">
+            </div>
+          </div>
+
+          <!-- 消息区域 -->
+          <div id="chatMessages" class="flex-1 overflow-y-auto p-4 space-y-4">
+            ${!currentConv || currentConv.messages.length === 0 ? `
+              <div class="h-full flex flex-col items-center justify-center text-dark-500">
+                <i class="fas fa-robot text-6xl mb-4 opacity-30"></i>
+                <p class="text-lg">开始你的AI对话</p>
+                <p class="text-sm mt-2">支持 Markdown 渲染和代码高亮</p>
+              </div>
+            ` : currentConv.messages.map(m => `
+              <div class="flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}">
+                <div class="max-w-3xl ${m.role === 'user' ? 'bg-primary-600 text-white' : 'bg-dark-700 text-dark-100'} rounded-2xl px-4 py-3 ${m.role === 'user' ? 'rounded-br-sm' : 'rounded-bl-sm'}">
+                  ${m.role === 'assistant' ? `
+                    <div class="flex items-center gap-2 mb-2 text-xs text-primary-400">
+                      <i class="fas fa-robot"></i> AI助手
+                      <button onclick="copyToClipboard(\`${escapeHtml(m.content).replace(/`/g, '\\`')}\`)" class="ml-2 p-1 hover:bg-dark-600 rounded" title="复制">
+                        <i class="fas fa-copy"></i>
+                      </button>
+                      <button onclick="saveAIRsultToPrompt(\`${escapeHtml(m.content).replace(/`/g, '\\`').replace(/"/g, '&quot;')}\`)" class="p-1 hover:bg-dark-600 rounded" title="保存到提示词库">
+                        <i class="fas fa-bookmark"></i>
+                      </button>
+                    </div>
+                  ` : ''}
+                  <div class="markdown-body text-sm">
+                    ${m.role === 'assistant' ? marked.parse(m.content) : escapeHtml(m.content)}
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+            ${chatLoading ? `
+              <div class="flex justify-start">
+                <div class="bg-dark-700 rounded-2xl rounded-bl-sm px-4 py-3">
+                  <div class="typing-indicator">
+                    <span></span><span></span><span></span>
+                  </div>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+
+          <!-- 输入区域 -->
+          <div class="p-4 border-t border-dark-700 bg-dark-800/50">
+            <div class="flex gap-2">
+              <textarea id="chatInput" rows="2" placeholder="输入你的问题... (Enter发送，Shift+Enter换行)"
+                onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault();sendMessage()}"
+                class="flex-1 bg-dark-700 border border-dark-600 rounded-lg px-4 py-3 text-sm text-white placeholder-dark-400 input-focus"></textarea>
+              <div class="flex flex-col gap-2">
+                <button onclick="sendMessage()" ${chatLoading ? 'disabled' : ''} 
+                  class="btn-hover px-5 py-3 bg-primary-600 hover:bg-primary-500 disabled:bg-dark-600 disabled:cursor-not-allowed text-white rounded-lg text-sm font-medium flex items-center gap-2">
+                  ${chatLoading ? '<div class="spinner"></div>' : '<i class="fas fa-paper-plane"></i> 发送'}
+                </button>
+                <button onclick="clearCurrentConversation()" class="btn-hover px-5 py-2 bg-dark-600 hover:bg-dark-500 text-dark-300 rounded-lg text-xs">
+                  <i class="fas fa-eraser mr-1"></i> 清空
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+  // 高亮代码
+  setTimeout(() => {
+    document.querySelectorAll('#chatMessages pre code').forEach(block => hljs.highlightElement(block));
+    const chatDiv = document.getElementById('chatMessages');
+    if (chatDiv) chatDiv.scrollTop = chatDiv.scrollHeight;
+  }, 50);
+}
+
+function updateAIConfig(key, value) {
+  appData.settings.aiConfig[key] = value;
+  saveData();
+}
+
+function newConversation() {
+  const conv = {
+    id: genId(),
+    title: '新对话',
+    messages: [],
+    createdAt: Date.now()
+  };
+  appData.conversations.unshift(conv);
+  appData.currentConversationId = conv.id;
+  saveData();
+  renderMainContent();
+}
+
+function switchConversation(id) {
+  appData.currentConversationId = id;
+  saveData();
+  renderMainContent();
+}
+
+function deleteConversation(id) {
+  confirmAction('确定要删除这个会话吗？', () => {
+    appData.conversations = appData.conversations.filter(c => c.id !== id);
+    if (appData.currentConversationId === id) {
+      appData.currentConversationId = appData.conversations[0]?.id || null;
+    }
+    saveData();
+    closeModal();
+    renderMainContent();
+  });
+}
+
+function clearCurrentConversation() {
+  const conv = appData.conversations.find(c => c.id === appData.currentConversationId);
+  if (!conv) return;
+  confirmAction('确定清空当前会话的所有消息吗？', () => {
+    conv.messages = [];
+    saveData();
+    closeModal();
+    renderMainContent();
+  });
+}
+
+async function sendMessage() {
+  const input = document.getElementById('chatInput');
+  const content = input.value.trim();
+  if (!content || chatLoading) return;
+
+  if (!appData.settings.aiConfig.apiKey) {
+    showToast('请先配置 API Key', 'warning');
+    return;
+  }
+
+  // 确保有当前会话
+  if (!appData.currentConversationId) {
+    const conv = {
+      id: genId(), title: content.substring(0, 20), messages: [],
+      createdAt: Date.now()
+    };
+    appData.conversations.unshift(conv);
+    appData.currentConversationId = conv.id;
+  }
+
+  const conv = appData.conversations.find(c => c.id === appData.currentConversationId);
+  conv.messages.push({ role: 'user', content });
+  input.value = '';
+  chatLoading = true;
+  saveData();
+  renderMainContent();
+
+  try {
+    const config = appData.settings.aiConfig;
+    const messages = [
+      { role: 'system', content: config.systemPrompt },
+      ...conv.messages
+    ];
+
+    let apiUrl = `${config.baseUrl}/chat/completions`;
+    const body = JSON.stringify({ model: config.model, messages, stream: false });
+
+    // 使用CORS代理
+    if (config.corsProxy) {
+      apiUrl = config.corsProxy + encodeURIComponent(apiUrl);
+    }
+
+    const response = await fetch(apiUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${config.apiKey}`
+      },
+      body
+    });
+
+    if (!response.ok) {
+      const errText = await response.text();
+      throw new Error(`请求失败: ${response.status} ${errText.substring(0, 100)}`);
+    }
+
+    const data = await response.json();
+    const reply = data.choices?.[0]?.message?.content || '（无响应内容）';
+    
+    conv.messages.push({ role: 'assistant', content: reply });
+    if (conv.title === '新对话' && content) {
+      conv.title = content.substring(0, 20);
+    }
+  } catch (e) {
+    console.error('AI请求错误:', e);
+    conv.messages.push({ role: 'assistant', content: `❌ 错误: ${e.message}\n\n可能原因:\n1. 跨域限制 - 尝试配置CORS代理\n2. API Key 无效\n3. 网络问题或接口地址错误` });
+  }
+
+  chatLoading = false;
+  saveData();
+  renderMainContent();
+}
+
+function saveAIRsultToPrompt(content) {
+  appData.prompts.unshift({
+    id: genId(),
+    title: '从AI对话导入 ' + new Date().toLocaleString(),
+    tags: ['AI导入'],
+    content,
+    createdAt: Date.now(), updatedAt: Date.now()
+  });
+  saveData();
+  showToast('已保存到提示词库', 'success');
+}
+
+// ========================================================================
+// 模块5: 待办任务管理
+// ========================================================================
+let todoFilter = 'all';
+
+function renderTodos(container) {
+  const filtered = appData.todos.filter(t => {
+    if (todoFilter === 'completed') return t.completed;
+    if (todoFilter === 'active') return !t.completed;
+    return true;
+  });
+  const completedCount = appData.todos.filter(t => t.completed).length;
+  const totalCount = appData.todos.length;
+
+  const priorityColors = {
+    high: 'bg-red-500',
+    medium: 'bg-yellow-500',
+    low: 'bg-green-500'
+  };
+  const priorityNames = { high: '高', medium: '中', low: '低' };
+
+  container.innerHTML = `
+    <div class="max-w-3xl mx-auto">
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <h2 class="text-2xl font-bold text-white mb-1">待办任务</h2>
+          <p class="text-dark-400 text-sm">已完成 ${completedCount} / ${totalCount} 项任务</p>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="clearCompletedTodos()" class="btn-hover px-4 py-2 bg-dark-700 hover:bg-dark-600 text-dark-300 rounded-lg text-sm">
+            <i class="fas fa-broom mr-1"></i> 清除已完成
+          </button>
+          <button onclick="openTodoModal()" class="btn-hover px-4 py-2 bg-primary-600 hover:bg-primary-500 text-white rounded-lg text-sm font-medium flex items-center gap-2">
+            <i class="fas fa-plus"></i> 新增任务
+          </button>
+        </div>
+      </div>
+
+      <div class="flex gap-2 mb-5">
+        ${[
+          { id: 'all', name: '全部' },
+          { id: 'active', name: '未完成' },
+          { id: 'completed', name: '已完成' }
+        ].map(f => `
+          <button onclick="todoFilter='${f.id}';renderMainContent()" 
+            class="px-4 py-2 rounded-lg text-sm ${todoFilter === f.id ? 'bg-primary-600 text-white' : 'bg-dark-700 text-dark-300 hover:bg-dark-600'}">
+            ${f.name}
+          </button>
+        `).join('')}
+      </div>
+
+      <div class="space-y-2">
+        ${filtered.length === 0 ? `
+          <div class="text-center py-16 text-dark-500">
+            <i class="fas fa-check-circle text-5xl mb-4 opacity-30"></i>
+            <p>${todoFilter === 'completed' ? '暂无已完成任务' : todoFilter === 'active' ? '太棒了，没有待办任务！' : '暂无任务，点击上方新增'}</p>
+          </div>
+        ` : filtered.map(t => `
+          <div class="card p-4 flex items-start gap-3 ${t.completed ? 'opacity-60' : ''}">
+            <button onclick="toggleTodo('${t.id}')" 
+              class="mt-0.5 w-5 h-5 rounded border-2 flex items-center justify-center flex-shrink-0 ${t.completed ? 'bg-primary-600 border-primary-600' : 'border-dark-500 hover:border-primary-500'}">
+              ${t.completed ? '<i class="fas fa-check text-white text-xs"></i>' : ''}
+            </button>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full ${priorityColors[t.priority]}" title="优先级: ${priorityNames[t.priority]}"></span>
+                <h3 class="text-white font-medium ${t.completed ? 'line-through' : ''}">${escapeHtml(t.title)}</h3>
+              </div>
+              ${t.note ? `<p class="text-sm text-dark-400 mt-1">${escapeHtml(t.note)}</p>` : ''}
+            </div>
+            <button onclick="deleteTodo('${t.id}')" class="p-2 text-dark-400 hover:text-red-400 hover:bg-dark-700 rounded-lg">
+              <i class="fas fa-trash"></i>
+            </button>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function openTodoModal() {
+  const content = `
+    <div class="space-y-4">
+      <div>
+        <label class="block text-sm text-dark-300 mb-1.5">任务标题</label>
+        <input type="text" id="todoTitle" placeholder="要做什么？"
+          class="w-full bg-dark-700 border border-dark-600 rounded-lg px-4 py-2.5 text-sm text-white input-focus">
+      </div>
+      <div>
+        <label class="block text-sm text-dark-300 mb-1.5">优先级</label>
+        <div class="flex gap-3">
+          ${[
+            { id: 'high', name: '高', color: 'bg-red-500' },
+            { id: 'medium', name: '中', color: 'bg-yellow-500' },
+            { id: 'low', name: '低', color: 'bg-green-500' }
+          ].map((p, i) => `
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="radio" name="todoPriority" value="${p.id}" ${i === 1 ? 'checked' : ''} class="hidden peer">
+              <span class="w-4 h-4 rounded-full border-2 border-dark-500 peer-checked:border-primary-500 flex items-center justify-center">
+                <span class="w-2 h-2 rounded-full ${p.color} peer-checked:block hidden"></span>
+              </span>
+              <span class="text-sm text-dark-300">${p.name}</span>
+            </label>
+          `).join('')}
+        </div>
+      </div>
+      <div>
+        <label class="block text-sm text-dark-300 mb-1.5">备注（可选）</label>
+        <textarea id="todoNote" rows="3" placeholder="一些细节..."
+          class="w-full bg-dark-700 border border-dark-600 rounded-lg px-4 py-2.5 text-sm text-white input-focus"></textarea>
+      </div>
+    </div>
+  `;
+  showModal({
+    title: '新增任务',
+    content,
+    buttons: [
+      { text: '取消', onClick: 'closeModal()' },
+      { text: '创建', class: 'px-4 py-2 bg-primary-600 hover:bg-primary-500 text-white rounded-lg text-sm', onClick: 'saveTodo()' }
+    ]
+  });
+}
+
+function saveTodo() {
+  const title = document.getElementById('todoTitle').value.trim();
+  if (!title) { showToast('请输入任务标题', 'warning'); return; }
+  const priority = document.querySelector('input[name="todoPriority"]:checked').value;
+  const note = document.getElementById('todoNote').value.trim();
+
+  appData.todos.unshift({
+    id: genId(), title, priority, note, completed: false,
+    createdAt: Date.now()
+  });
+  saveData();
+  closeModal();
+  renderMainContent();
+  showToast('已创建任务', 'success');
+}
+
+function toggleTodo(id) {
+  const todo = appData.todos.find(t => t.id === id);
+  if (todo) {
+    todo.completed = !todo.completed;
+    saveData();
+    renderMainContent();
+  }
+}
+
+function deleteTodo(id) {
+  confirmAction('确定要删除这个任务吗？', () => {
+    appData.todos = appData.todos.filter(t => t.id !== id);
+    saveData();
+    closeModal();
+    renderMainContent();
+  });
+}
+
+function clearCompletedTodos() {
+  if (appData.todos.filter(t => t.completed).length === 0) {
+    showToast('没有已完成的任务', 'info');
+    return;
+  }
+  confirmAction('确定清除所有已完成的任务吗？', () => {
+    appData.todos = appData.todos.filter(t => !t.completed);
+    saveData();
+    closeModal();
+    renderMainContent();
+    showToast('已清除完成任务', 'success');
+  });
+}
+
+// ========================================================================
+// 模块6: 时间记录计时器
+// ========================================================================
+let timerInterval = null;
+let timerSeconds = 0;
+let timerRunning = false;
+let timerTaskName = '';
+
+function renderTimer(container) {
+  const today = new Date().toDateString();
+  const todayRecords = appData.timeRecords.filter(r => new Date(r.startTime).toDateString() === today);
+  const todayTotal = todayRecords.reduce((sum, r) => sum + r.duration, 0);
+
+  const formatTime = (seconds) => {
+    const h = Math.floor(seconds / 3600);
+    const m = Math.floor((seconds % 3600) / 60);
+    const s = seconds % 60;
+    return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  };
+
+  container.innerHTML = `
+    <div class="max-w-3xl mx-auto">
+      <div class="mb-6">
+        <h2 class="text-2xl font-bold text-white mb-1">时间记录</h2>
+        <p class="text-dark-400 text-sm">今日累计工作: <span class="text-primary-400 font-medium">${formatTime(todayTotal)}</span></p>
+      </div>
+
+      <!-- 计时器卡片 -->
+      <div class="card p-8 mb-6 text-center">
+        <input type="text" id="timerTaskName" value="${timerTaskName}" placeholder="正在做什么工作？"
+          onchange="timerTaskName=this.value"
+          class="w-full max-w-md mx-auto bg-dark-700 border border-dark-600 rounded-lg px-4 py-3 text-center text-white input-focus mb-6">
+        
+        <div class="text-6xl font-mono font-bold text-white mb-6 tracking-wider">
+          ${formatTime(timerSeconds)}
+        </div>
+
+        <div class="flex justify-center gap-3">
+          ${!timerRunning ? `
+            <button onclick="startTimer()" class="btn-hover px-8 py-3 bg-green-600 hover:bg-green-500 text-white rounded-lg font-medium flex items-center gap-2">
+              <i class="fas fa-play"></i> 开始
+            </button>
+          ` : `
+            <button onclick="pauseTimer()" class="btn-hover px-8 py-3 bg-yellow-600 hover:bg-yellow-500 text-white rounded-lg font-medium flex items-center gap-2">
+              <i class="fas fa-pause"></i> 暂停
+            </button>
+          `}
+          <button onclick="stopTimer()" class="btn-hover px-8 py-3 bg-dark-600 hover:bg-dark-500 text-white rounded-lg font-medium flex items-center gap-2">
+            <i class="fas fa-stop"></i> 结束并保存
+          </button>
+          <button onclick="resetTimer()" class="btn-hover px-8 py-3 bg-dark-600 hover:bg-dark-500 text-dark-300 rounded-lg font-medium flex items-center gap-2">
+            <i class="fas fa-redo"></i> 重置
+          </button>
+        </div>
+      </div>
+
+      <!-- 历史记录 -->
+      <div class="card">
+        <div class="px-4 py-3 border-b border-dark-700 flex items-center justify-between">
+          <h3 class="text-white font-medium">计时历史</h3>
+          <button onclick="clearTimeRecords()" class="text-xs text-dark-400 hover:text-red-400">
+            清空记录
+          </button>
+        </div>
+        <div class="max-h-96 overflow-y-auto">
+          ${appData.timeRecords.length === 0 ? `
+            <div class="text-center py-12 text-dark-500 text-sm">
+              <i class="fas fa-clock text-4xl mb-3 opacity-30"></i>
+              <p>暂无计时记录</p>
+            </div>
+          ` : appData.timeRecords.slice().reverse().map(r => `
+            <div class="px-4 py-3 border-b border-dark-700/50 flex items-center justify-between last:border-0">
+              <div>
+                <div class="text-white text-sm">${escapeHtml(r.taskName || '未命名任务')}</div>
+                <div class="text-xs text-dark-500">${new Date(r.startTime).toLocaleString()}</div>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="text-primary-400 font-mono font-medium">${formatTime(r.duration)}</span>
+                <button onclick="deleteTimeRecord('${r.id}')" class="p-1.5 text-dark-400 hover:text-red-400 rounded">
+                  <i class="fas fa-trash text-xs"></i>
+                </button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function startTimer() {
+  if (timerRunning) return;
+  timerRunning = true;
+  timerInterval = setInterval(() => {
+    timerSeconds++;
+    const display = document.querySelector('.text-6xl');
+    if (display) {
+      const h = Math.floor(timerSeconds / 3600);
+      const m = Math.floor((timerSeconds % 3600) / 60);
+      const s = timerSeconds % 60;
+      display.textContent = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+  }, 1000);
+  renderMainContent();
+}
+
+function pauseTimer() {
+  timerRunning = false;
+  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+  renderMainContent();
+}
+
+function stopTimer() {
+  if (timerSeconds === 0) {
+    showToast('计时器还没有运行', 'info');
+    return;
+  }
+  const task = document.getElementById('timerTaskName')?.value || timerTaskName;
+  appData.timeRecords.push({
+    id: genId(),
+    taskName: task || '未命名任务',
+    duration: timerSeconds,
+    startTime: Date.now() - timerSeconds * 1000,
+    endTime: Date.now()
+  });
+  saveData();
+  resetTimer();
+  showToast('已保存计时记录', 'success');
+}
+
+function resetTimer() {
+  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+  timerRunning = false;
+  timerSeconds = 0;
+  timerTaskName = '';
+  renderMainContent();
+}
+
+function deleteTimeRecord(id) {
+  confirmAction('确定删除这条记录吗？', () => {
+    appData.timeRecords = appData.timeRecords.filter(r => r.id !== id);
+    saveData();
+    closeModal();
+    renderMainContent();
+  });
+}
+
+function clearTimeRecords() {
+  confirmAction('确定清空所有计时记录吗？', () => {
+    appData.timeRecords = [];
+    saveData();
+    closeModal();
+    renderMainContent();
+  });
+}
+
+// ========================================================================
+// 模块7: 密码保险箱
+// ========================================================================
+let safeBoxUnlocked = false;
+
+// 简单哈希（非加密级，仅用于本地验证）
+function simpleHash(str) {
+  let hash = 0;
+  for (let i = 0; i < str.length; i++) {
+    const char = str.charCodeAt(i);
+    hash = ((hash << 5) - hash) + char;
+    hash = hash & hash;
+  }
+  return hash.toString(36);
+}
+
+// 简易XOR加密（本地存储用，非高强度加密）
+function xorEncrypt(text, key) {
+  let result = '';
+  for (let i = 0; i < text.length; i++) {
+    result += String.fromCharCode(text.charCodeAt(i) ^ key.charCodeAt(i % key.length));
+  }
+  return btoa(unescape(encodeURIComponent(result)));
+}
+
+function xorDecrypt(encrypted, key) {
+  try {
+    const text = decodeURIComponent(escape(atob(encrypted)));
+    let result = '';
+    for (let i = 0; i < text.length; i++) {
+      result += String.fromCharCode(text.charCodeAt(i) ^ key.charCodeAt(i % key.length));
+    }
+    return result;
+  } catch (e) { return ''; }
+}
+
+function renderSafeBox(container) {
+  if (!safeBoxUnlocked) {
+    const hasPassword = appData.safeBox.password;
+    container.innerHTML = `
+      <div class="h-full flex items-center justify-center -m-6">
+        <div class="card p-8 w-full max-w-md mx-4">
+          <div class="text-center mb-6">
+            <div class="w-16 h-16 bg-primary-600/20 rounded-full flex items-center justify-center mx-auto mb-4">
+              <i class="fas fa-lock text-3xl text-primary-400"></i>
+            </div>
+            <h2 class="text-xl font-bold text-white mb-2">密码保险箱</h2>
+            <p class="text-dark-400 text-sm">
+              ${hasPassword ? '请输入访问密码解锁' : '首次使用，请设置访问密码'}
+            </p>
+          </div>
+          <div class="space-y-4">
+            <div>
+              <label class="block text-sm text-dark-300 mb-1.5">
+                ${hasPassword ? '访问密码' : '设置密码'}
+              </label>
+              <input type="password" id="safePassword" placeholder="请输入密码"
+                onkeydown="if(event.key==='Enter')${hasPassword ? 'unlockSafeBox()' : 'setSafePassword()'}"
+                class="w-full bg-dark-700 border border-dark-600 rounded-lg px-4 py-3 text-white input-focus">
+            </div>
+            ${!hasPassword ? `
+              <div>
+                <label class="block text-sm text-dark-300 mb-1.5">确认密码</label>
+                <input type="password" id="safePassword2" placeholder="再次输入密码"
+                  class="w-full bg-dark-700 border border-dark-600 rounded-lg px-4 py-3 text-white input-focus">
+              </div>
+            ` : ''}
+            <button onclick="${hasPassword ? 'unlockSafeBox()' : 'setSafePassword()'}" 
+              class="w-full btn-hover py-3 bg-primary-600 hover:bg-primary-500 text-white rounded-lg font-medium">
+              ${hasPassword ? '解锁' : '设置密码'}
+            </button>
+          </div>
+          <div class="mt-6 p-3 bg-yellow-900/30 border border-yellow-700/50 rounded-lg">
+            <p class="text-xs text-yellow-200">
+              <i class="fas fa-exclamation-triangle mr-1"></i>
+              安全提示：数据仅存在本机浏览器，不会上传任何服务器。请妥善保管密码，丢失后无法找回。建议不要存放极高风险机密。
+            </p>
+          </div>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  // 已解锁
+  container.innerHTML = `
+    <div class="max-w-4xl mx-auto">
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <h2 class="text-2xl font-bold text-white mb-1">密码保险箱</h2>
+          <p class="text-dark-400 text-sm">本地加密存储账号密钥，仅存本机</p>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="lockSafeBox()" class="btn-hover px-4 py-2 bg-dark-700 hover:bg-dark-600 text-dark-300 rounded-lg text-sm">
+            <i class="fas fa-lock mr-1"></i> 锁定
+          </button>
+          <button onclick="openSafeItemModal()" class="btn-hover px-4 py-2.5 bg-primary-600 hover:bg-primary-500 text-white rounded-lg text-sm font-medium flex items-center gap-2">
+            <i class="fas fa-plus"></i> 新增条目
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        ${appData.safeBox.items.length === 0 ? `
+          <div class="col-span-2 text-center py-16 text-dark-500">
+            <i class="fas fa-shield-alt text-5xl mb-4 opacity-30"></i>
+            <p>保险箱是空的，添加你的第一个条目吧</p>
+          </div>
+        ` : appData.safeBox.items.map(item => {
+          const decrypted = {
+            title: xorDecrypt(item.title, appData.safeBox.password + 'salt'),
+            username: xorDecrypt(item.username, appData.safeBox.password + 'salt'),
+            password: xorDecrypt(item.password, appData.safeBox.password + 'salt'),
+            url: xorDecrypt(item.url, appData.safeBox.password + 'salt'),
+            note: xorDecrypt(item.note, appData.safeBox.password + 'salt')
+          };
+          return `
+            <div class="card p-4">
+              <div class="flex items-start justify-between mb-3">
+                <div class="flex items-center gap-2">
+                  <div class="w-10 h-10 bg-primary-600/20 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-key text-primary-400"></i>
+                  </div>
+                  <div>
+                    <h3 class="text-white font-medium">${escapeHtml(decrypted.title)}</h3>
+                    ${decrypted.url ? `<a href="${escapeHtml(decrypted.url)}" target="_blank" class="text-xs text-primary-400 hover:underline truncate block max-w-40">${escapeHtml(decrypted.url)}</a>` : ''}
+                  </div>
+                </div>
+                <div class="flex gap-1">
+                  <button onclick="copyToClipboard('${escapeHtml(decrypted.password).replace(/'/g, "\\'")}')" class="p-2 text-dark-400 hover:text-primary-400 hover:bg-dark-700 rounded-lg" title="复制密码">
+                    <i class="fas fa-copy"></i>
+                  </button>
+                  <button onclick="deleteSafeItem('${item.id}')" class="p-2 text-dark-400 hover:text-red-400 hover:bg-dark-700 rounded-lg" title="删除">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </div>
+              </div>
+              <div class="space-y-2 text-sm">
+                <div class="flex items-center justify-between bg-dark-700/50 rounded px-3 py-2">
+                  <span class="text-dark-400">账号</span>
+                  <span class="text-white font-mono">${escapeHtml(decrypted.username) || '-'}</span>
+                </div>
+                <div class="flex items-center justify-between bg-dark-700/50 rounded px-3 py-2">
+                  <span class="text-dark-400">密码</span>
+                  <span class="text-white font-mono">${'•'.repeat(Math.min(decrypted.password.length, 12))}</span>
+                </div>
+                ${decrypted.note ? `<p class="text-dark-400 text-xs mt-2">${escapeHtml(decrypted.note)}</p>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function setSafePassword() {
+  const p1 = document.getElementById('safePassword').value;
+  const p2 = document.getElementById('safePassword2').value;
+  if (!p1 || p1.length < 4) { showToast('密码至少4位', 'warning'); return; }
+  if (p1 !== p2) { showToast('两次密码不一致', 'error'); return; }
+  appData.safeBox.password = simpleHash(p1);
+  saveData();
+  safeBoxUnlocked = true;
+  renderMainContent();
+  showToast('密码设置成功', 'success');
+}
+
+function unlockSafeBox() {
+  const p = document.getElementById('safePassword').value;
+  if (simpleHash(p) === appData.safeBox.password) {
+    safeBoxUnlocked = true;
+    appData.safeBox._tempKey = simpleHash(p); // 临时存解密用key
+    renderMainContent();
+    showToast('已解锁', 'success');
+  } else {
+    showToast('密码错误', 'error');
+  }
+}
+
+function lockSafeBox() {
+  safeBoxUnlocked = false;
+  appData.safeBox._tempKey = null;
+  renderMainContent();
+}
+
+function openSafeItemModal() {
+  const content = `
+    <div class="space-y-4">
+      <div>
+        <label class="block text-sm text-dark-300 mb-1.5">标题</label>
+        <input type="text" id="safeTitle" placeholder="例如: GitHub账号"
+          class="w-full bg-dark-700 border border-dark-600 rounded-lg px-4 py-2.5 text-sm text-white input-focus">
+      </div>
+      <div>
+        <label class="block text-sm text-dark-300 mb-1.5">网址（可选）</label>
+        <input type="text" id="safeUrl" placeholder="https://..."
+          class="w-full bg-dark-700 border border-dark-600 rounded-lg px-4 py-2.5 text-sm text-white input-focus">
+      </div>
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm text-dark-300 mb-1.5">账号/用户名</label>
+          <input type="text" id="safeUsername" placeholder="username"
+            class="w-full bg-dark-700 border border-dark-600 rounded-lg px-4 py-2.5 text-sm text-white input-focus">
+        </div>
+        <div>
+          <label class="block text-sm text-dark-300 mb-1.5">密码/密钥</label>
+          <input type="password" id="safePasswordField" placeholder="password"
+            class="w-full bg-dark-700 border border-dark-600 rounded-lg px-4 py-2.5 text-sm text-white input-focus">
+        </div>
+      </div>
+      <div>
+        <label class="block text-sm text-dark-300 mb-1.5">备注（可选）</label>
+        <textarea id="safeNote" rows="2" placeholder="其他信息..."
+          class="w-full bg-dark-700 border border-dark-600 rounded-lg px-4 py-2.5 text-sm text-white input-focus"></textarea>
+      </div>
+    </div>
+  `;
+  showModal({
+    title: '新增条目',
+    content,
+    buttons: [
+      { text: '取消', onClick: 'closeModal()' },
+      { text: '保存', class: 'px-4 py-2 bg-primary-600 hover:bg-primary-500 text-white rounded-lg text-sm', onClick: 'saveSafeItem()' }
+    ]
+  });
+}
+
+function saveSafeItem() {
+  const title = document.getElementById('safeTitle').value.trim();
+  if (!title) { showToast('请填写标题', 'warning'); return; }
+  
+  const key = appData.safeBox._tempKey || appData.safeBox.password;
+  const item = {
+    id: genId(),
+    title: xorEncrypt(title, key + 'salt'),
+    url: xorEncrypt(document.getElementById('safeUrl').value.trim(), key + 'salt'),
+    username: xorEncrypt(document.getElementById('safeUsername').value.trim(), key + 'salt'),
+    password: xorEncrypt(document.getElementById('safePasswordField').value, key + 'salt'),
+    note: xorEncrypt(document.getElementById('safeNote').value.trim(), key + 'salt'),
+    createdAt: Date.now()
+  };
+  appData.safeBox.items.push(item);
+  saveData();
+  closeModal();
+  renderMainContent();
+  showToast('已保存到保险箱', 'success');
+}
+
+function deleteSafeItem(id) {
+  confirmAction('确定删除这个条目吗？', () => {
+    appData.safeBox.items = appData.safeBox.items.filter(i => i.id !== id);
+    saveData();
+    closeModal();
+    renderMainContent();
+  });
+}
+
+// ========================================================================
+// 模块8: 快捷书签（主区域完整视图）
+// ========================================================================
+function renderBookmarks(container) {
+  const groups = [...new Set(appData.bookmarks.map(b => b.group || '默认'))];
+  
+  container.innerHTML = `
+    <div class="max-w-4xl mx-auto">
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <h2 class="text-2xl font-bold text-white mb-1">快捷书签</h2>
+          <p class="text-dark-400 text-sm">常用开发工具网站一键直达</p>
+        </div>
+        <button onclick="openBookmarkModal()" class="btn-hover px-4 py-2.5 bg-primary-600 hover:bg-primary-500 text-white rounded-lg text-sm font-medium flex items-center gap-2">
+          <i class="fas fa-plus"></i> 添加书签
+        </button>
+      </div>
+
+      ${groups.length === 0 ? `
+        <div class="text-center py-16 text-dark-500">
+          <i class="fas fa-bookmark text-5xl mb-4 opacity-30"></i>
+          <p>暂无书签</p>
+        </div>
+      ` : groups.map(g => `
+        <div class="mb-6">
+          <h3 class="text-sm font-medium text-dark-400 uppercase tracking-wider mb-3">${g}</h3>
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+            ${appData.bookmarks.filter(b => (b.group || '默认') === g).map(b => `
+              <a href="${escapeHtml(b.url)}" target="_blank" 
+                class="card p-4 flex items-center gap-3 hover:border-primary-500 group">
+                <div class="w-10 h-10 bg-dark-700 rounded-lg flex items-center justify-center group-hover:bg-primary-600/20 transition-colors">
+                  <i class="${b.icon || 'fas fa-globe'} text-primary-400"></i>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="text-white text-sm font-medium truncate">${escapeHtml(b.name)}</div>
+                  <div class="text-dark-500 text-xs truncate">${escapeHtml(b.url.replace(/^https?:\/\//, ''))}</div>
+                </div>
+                <button onclick="event.preventDefault();deleteBookmark('${b.id}')" class="opacity-0 group-hover:opacity-100 p-1.5 text-dark-400 hover:text-red-400 rounded transition-opacity">
+                  <i class="fas fa-trash text-xs"></i>
+                </button>
+              </a>
+            `).join('')}
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+// 右侧面板书签渲染
+function renderBookmarksPanel() {
+  const panel = document.getElementById('bookmarksPanel');
+  if (!panel) return;
+  const groups = [...new Set(appData.bookmarks.map(b => b.group || '默认'))];
+  
+  panel.innerHTML = `
+    <div class="space-y-4">
+      ${groups.map(g => `
+        <div>
+          <h4 class="text-xs font-medium text-dark-500 uppercase tracking-wider mb-2 px-1">${g}</h4>
+          <div class="space-y-1">
+            ${appData.bookmarks.filter(b => (b.group || '默认') === g).map(b => `
+              <a href="${escapeHtml(b.url)}" target="_blank" 
+                class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-sm text-dark-300 hover:bg-dark-700 group">
+                <i class="${b.icon || 'fas fa-globe'} text-primary-400 text-xs w-4"></i>
+                <span class="truncate flex-1">${escapeHtml(b.name)}</span>
+              </a>
+            `).join('')}
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function openBookmarkModal(id = null) {
+  const bookmark = id ? appData.bookmarks.find(b => b.id === id) : null;
+  const content = `
+    <div class="space-y-4">
+      <div>
+        <label class="block text-sm text-dark-300 mb-1.5">名称</label>
+        <input type="text" id="bookmarkName" value="${bookmark ? escapeHtml(bookmark.name) : ''}" 
+          placeholder="网站名称"
+          class="w-full bg-dark-700 border border-dark-600 rounded-lg px-4 py-2.5 text-sm text-white input-focus">
+      </div>
+      <div>
+        <label class="block text-sm text-dark-300 mb-1.5">网址</label>
+        <input type="text" id="bookmarkUrl" value="${bookmark ? escapeHtml(bookmark.url) : ''}" 
+          placeholder="https://..."
+          class="w-full bg-dark-700 border border-dark-600 rounded-lg px-4 py-2.5 text-sm text-white input-focus">
+      </div>
+      <div>
+        <label class="block text-sm text-dark-300 mb-1.5">分组</label>
+        <input type="text" id="bookmarkGroup" value="${bookmark ? escapeHtml(bookmark.group || '') : ''}" 
+          placeholder="例如: 开发工具"
+          class="w-full bg-dark-700 border border-dark-600 rounded-lg px-4 py-2.5 text-sm text-white input-focus">
+      </div>
+      <div>
+        <label class="block text-sm text-dark-300 mb-1.5">图标 (Font Awesome class)</label>
+        <input type="text" id="bookmarkIcon" value="${bookmark ? escapeHtml(bookmark.icon || '') : ''}" 
+          placeholder="fas fa-code"
+          class="w-full bg-dark-700 border border-dark-600 rounded-lg px-4 py-2.5 text-sm text-white input-focus">
+      </div>
+    </div>
+  `;
+  showModal({
+    title: bookmark ? '编辑书签' : '添加书签',
+    content,
+    buttons: [
+      { text: '取消', onClick: 'closeModal()' },
+      { text: bookmark ? '保存修改' : '添加', class: 'px-4 py-2 bg-primary-600 hover:bg-primary-500 text-white rounded-lg text-sm', onClick: `saveBookmark('${id || ''}')` }
+    ]
+  });
+}
+
+function saveBookmark(id) {
+  const name = document.getElementById('bookmarkName').value.trim();
+  let url = document.getElementById('bookmarkUrl').value.trim();
+  const group = document.getElementById('bookmarkGroup').value.trim() || '默认';
+  const icon = document.getElementById('bookmarkIcon').value.trim() || 'fas fa-globe';
+
+  if (!name || !url) { showToast('请填写名称和网址', 'warning'); return; }
+  if (!url.startsWith('http')) url = 'https://' + url;
+
+  if (id) {
+    const b = appData.bookmarks.find(x => x.id === id);
+    if (b) { b.name = name; b.url = url; b.group = group; b.icon = icon; }
+  } else {
+    appData.bookmarks.push({ id: genId(), name, url, group, icon });
+  }
+  saveData();
+  closeModal();
+  renderMainContent();
+  renderBookmarksPanel();
+  showToast(id ? '已更新书签' : '已添加书签', 'success');
+}
+
+function deleteBookmark(id) {
+  confirmAction('确定删除这个书签吗？', () => {
+    appData.bookmarks = appData.bookmarks.filter(b => b.id !== id);
+    saveData();
+    closeModal();
+    renderMainContent();
+    renderBookmarksPanel();
+  });
+}
+
+// ========================================================================
+// 顶部工具栏: 导入/导出/清空
+// ========================================================================
+function exportAllData() {
+  const dataStr = JSON.stringify(appData, null, 2);
+  const blob = new Blob([dataStr], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `devworkbench-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('已导出数据备份', 'success');
+}
+
+function importAllData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const data = JSON.parse(e.target.result);
+      confirmAction('导入将覆盖当前所有数据，确定继续吗？', () => {
+        appData = Object.assign(JSON.parse(JSON.stringify(defaultData)), data);
+        saveData();
+        closeModal();
+        renderAll();
+        showToast('数据导入成功', 'success');
+      });
+    } catch (err) {
+      showToast('文件格式错误: ' + err.message, 'error');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+function confirmClearAll() {
+  showModal({
+    title: '⚠️ 危险操作',
+    content: `
+      <div class="space-y-3">
+        <p class="text-dark-300">您即将清空 <span class="text-red-400 font-semibold">所有本地数据</span>，包括：</p>
+        <ul class="text-sm text-dark-400 space-y-1 list-disc list-inside">
+          <li>提示词库</li>
+          <li>笔记备忘录</li>
+          <li>代码片段</li>
+          <li>AI对话历史</li>
+          <li>待办任务</li>
+          <li>时间记录</li>
+          <li>保险箱数据</li>
+          <li>快捷书签</li>
+        </ul>
+        <p class="text-yellow-400 text-sm">
+          <i class="fas fa-exclamation-triangle mr-1"></i>
+          此操作不可撤销！建议先导出备份。
+        </p>
+        <div class="bg-dark-700 rounded-lg p-3">
+          <label class="flex items-center gap-2 text-sm text-dark-300">
+            <input type="checkbox" id="confirmClearCheck" class="rounded">
+            <span>我已确认要清空所有数据</span>
+          </label>
+        </div>
+      </div>
+    `,
+    buttons: [
+      { text: '取消', onClick: 'closeModal()' },
+      { text: '确认清空', class: 'px-4 py-2 bg-red-600 hover:bg-red-500 text-white rounded-lg text-sm', onClick: 'executeClearAll()' }
+    ]
+  });
+}
+
+function executeClearAll() {
+  if (!document.getElementById('confirmClearCheck').checked) {
+    showToast('请先勾选确认', 'warning');
+    return;
+  }
+  appData = JSON.parse(JSON.stringify(defaultData));
+  saveData();
+  safeBoxUnlocked = false;
+  closeModal();
+  renderAll();
+  showToast('已清空所有数据', 'success');
+}
+
+// ========================================================================
+// 设置面板
+// ========================================================================
+function openSettings() {
+  const content = `
+    <div class="space-y-5">
+      <div>
+        <label class="block text-sm text-dark-300 mb-2">字体大小</label>
+        <div class="flex gap-2">
+          ${['small', 'medium', 'large'].map(s => `
+            <button onclick="setFontSize('${s}')" 
+              class="flex-1 py-2 rounded-lg text-sm ${appData.settings.fontSize === s ? 'bg-primary-600 text-white' : 'bg-dark-700 text-dark-300 hover:bg-dark-600'}">
+              ${s === 'small' ? '小' : s === 'medium' ? '中' : '大'}
+            </button>
+          `).join('')}
+        </div>
+      </div>
+      <div class="border-t border-dark-700 pt-5">
+        <label class="block text-sm text-dark-300 mb-2">数据管理</label>
+        <div class="space-y-2">
+          <button onclick="exportAllData();closeModal()" class="w-full py-2.5 bg-dark-700 hover:bg-dark-600 text-dark-200 rounded-lg text-sm flex items-center justify-center gap-2">
+            <i class="fas fa-download"></i> 导出全部数据
+          </button>
+          <button onclick="document.getElementById('importFile').click();closeModal()" class="w-full py-2.5 bg-dark-700 hover:bg-dark-600 text-dark-200 rounded-lg text-sm flex items-center justify-center gap-2">
+            <i class="fas fa-upload"></i> 导入数据备份
+          </button>
+        </div>
+      </div>
+      <div class="border-t border-dark-700 pt-5">
+        <label class="block text-sm text-dark-300 mb-2">缓存清理</label>
+        <button onclick="clearChatCache()" class="w-full py-2.5 bg-dark-700 hover:bg-dark-600 text-dark-200 rounded-lg text-sm flex items-center justify-center gap-2">
+          <i class="fas fa-eraser"></i> 清除所有AI对话会话
+        </button>
+      </div>
+    </div>
+  `;
+  showModal({
+    title: '设置',
+    content,
+    buttons: [{ text: '关闭', onClick: 'closeModal()' }]
+  });
+}
+
+function setFontSize(size) {
+  appData.settings.fontSize = size;
+  saveData();
+  applyFontSize();
+  renderMainContent();
+}
+
+function applyFontSize() {
+  const sizes = { small: '14px', medium: '15px', large: '16px' };
+  document.documentElement.style.fontSize = sizes[appData.settings.fontSize] || '15px';
+}
+
+function clearChatCache() {
+  confirmAction('确定清除所有AI对话会话吗？', () => {
+    appData.conversations = [];
+    appData.currentConversationId = null;
+    saveData();
+    closeModal();
+    showToast('已清除所有会话', 'success');
+  });
+}
+
+// ========================================================================
+// 全局搜索
+// ========================================================================
+function setupGlobalSearch() {
+  const input = document.getElementById('globalSearch');
+  if (!input) return;
+  input.addEventListener('input', (e) => {
+    const query = e.target.value.trim();
+    if (!query) return;
+    // 简单搜索并切换到对应模块
+    const q = query.toLowerCase();
+    const inPrompts = appData.prompts.some(p => p.title.toLowerCase().includes(q) || p.content.toLowerCase().includes(q));
+    const inNotes = appData.notes.some(n => n.title.toLowerCase().includes(q) || n.content.toLowerCase().includes(q));
+    const inSnippets = appData.codeSnippets.some(s => s.title.toLowerCase().includes(q) || s.code.toLowerCase().includes(q));
+    
+    if (inPrompts) { promptFilter = query; switchModule('prompts'); }
+    else if (inNotes) { noteFilter = query; switchModule('notes'); }
+    else if (inSnippets) { snippetFilter = query; switchModule('snippets'); }
+    else {
+      showToast('未找到匹配内容', 'info');
+    }
+  });
+}
+
+// ========================================================================
+// 初始化
+// ========================================================================
+function renderAll() {
+  renderNav();
+  renderMainContent();
+  renderBookmarksPanel();
+}
+
+function init() {
+  applyFontSize();
+  renderAll();
+  setupGlobalSearch();
+  
+  // 配置 marked
+  marked.setOptions({
+    breaks: true,
+    gfm: true,
+    highlight: function(code, lang) {
+      if (lang && hljs.getLanguage(lang)) {
+        try { return hljs.highlight(code, { language: lang }).value; } catch (e) {}
+      }
+      return code;
+    }
+  });
+}
+
+// 页面加载后初始化
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}
+</script>
+
+</body>
+</html>
